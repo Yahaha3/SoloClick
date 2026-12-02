@@ -6,6 +6,24 @@ from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve()
 
+# 硬件驱动注入是可选能力：装了 interception-python 就一起打包，
+# 没装也能正常出包（内核里会回退到 SendInput 系统模拟）。
+try:
+    import interception  # noqa: F401
+
+    HW_IMPORTS = [
+        'interception',
+        'interception.strokes',
+        'interception.constants',
+        'interception._keycodes',
+        'interception._utils',
+        'interception.interception',
+        'win32api',
+        'win32con',
+    ]
+except Exception:
+    HW_IMPORTS = []
+
 a = Analysis(
     [str(ROOT / 'app' / 'desktop.py')],
     pathex=[str(ROOT)],
@@ -17,7 +35,7 @@ a = Analysis(
         (str(ROOT / 'app' / 'fonts'), 'app/fonts'),
         (str(ROOT / 'app' / 'assets' / 'dianleme.ico'), 'app/assets'),
     ],
-    hiddenimports=['core'],
+    hiddenimports=['core'] + HW_IMPORTS,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

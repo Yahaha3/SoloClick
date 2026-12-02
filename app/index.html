@@ -71,6 +71,12 @@
           <button class="cmd" data-act="export">导出</button>
         </div>
         <div class="bar-r">
+          <div class="inj" id="injBox">
+            <span class="inj-lbl"><i class="inj-dot" id="injDot"></i>注入</span>
+            <button class="inj-seg" type="button" data-inj="auto" title="硬件可用就用硬件，否则系统模拟">自动</button>
+            <button class="inj-seg" type="button" data-inj="winapi" title="强制 SendInput 系统模拟">系统</button>
+            <button class="inj-seg" type="button" data-inj="hardware" title="强制 Interception 硬件驱动（需装驱动）">硬件</button>
+          </div>
           <button class="toggle" id="mutexBtn"><span class="box"></span><span class="tlbl">独立模式</span></button>
           <span class="perf" id="perf">CPU -- / MEM --</span>
         </div>

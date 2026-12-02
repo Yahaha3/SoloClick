@@ -13,14 +13,17 @@
 - **防死循环**：过滤 `LLKHF_INJECTED`，按 A 连点 A 不会自激。
 - **窗口记忆**：退出时记住大小、位置与是否最大化；最小可缩到 320 × 220 的缩略图排版。
 - **配置**：自动保存到本地，支持 JSON 导入 / 导出。
-- **三种注入方式**：内核支持自动 / 系统模拟 / 硬件驱动。安装 `interception-python` 后自动优先走硬件驱动注入，不可用时回退 SendInput，无需手动切换。
+- **三种注入方式**：底部 `注入` 分段切换 **自动 / 系统 / 硬件**。自动 = 硬件可用就走硬件，否则系统模拟；系统 = 强制 SendInput；硬件 = 强制 Interception 驱动。左侧小方块亮橙表示驱动就绪，空心表示没装驱动或包里没带库。
 
 ## 运行与打包
 
 ```bash
-python app/desktop.py                    # 开发运行（需要 pywebview）
+pip install -r requirements.txt          # 内核 + 界面依赖（含可选的 interception-python）
+python app/desktop.py                    # 开发运行
 python -m PyInstaller DianLeMe.spec --noconfirm --clean   # 产出 dist/点了么.exe
 ```
+
+打包时会检测 `interception` 是否可导入：装了就连硬件注入一起塞进 exe（约 +1.2 MB），没装也能正常出包，只是运行时没有硬件这一档。
 
 开发时设置环境变量 `DIANLEME_DEBUG=1` 可打开 pywebview 调试输出。
 
@@ -57,6 +60,15 @@ DianLeMe.spec            PyInstaller 打包配置
 - `%APPDATA%\DianLeMe\window.json` —— 窗口矩形与最大化标记
 
 旧版 `%APPDATA%\SoloClick` 会在首次启动时自动迁移到新目录。
+
+## 硬件驱动注入
+
+比 `SendInput` 更底层：直接往驱动层插入键盘事件，游戏的反作弊检测通常更宽松，也能绕开部分「只认真实硬件输入」的限制。
+
+1. 安装驱动（只需一次，需要管理员权限）：到 [oblitum/Interception](https://github.com/oblitum/Interception/releases) 下载 release，解压后以管理员运行 `install-interception.exe /install`，**重启系统**。
+2. 装好驱动后，`注入` 左侧的小方块会变成橙色实心，「硬件」这一档可点；不装驱动也能用，只是会一直走系统模拟。
+
+驱动装好、库也在时，`自动` 模式会优先选硬件注入；任何一次发送失败都会自动回退到 `SendInput`，不会静默失效。
 
 ## 注意
 

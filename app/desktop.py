@@ -337,8 +337,9 @@ class Api:
         try:
             CFG_DIR.mkdir(parents=True, exist_ok=True)
             payload = {
-                "version": 3,
+                "version": 4,
                 "mutex_mode": self._engine.mutex_mode,
+                "injection_mode": self._engine.get_injection_mode(),
                 "tasks": [
                     {
                         "id": t["id"],
@@ -362,6 +363,7 @@ class Api:
         except Exception:
             return
         self._engine.set_mutex_mode(bool(data.get("mutex_mode")))
+        self._engine.set_injection_mode(data.get("injection_mode") or "auto")
         for t in data.get("tasks", []):
             try:
                 key, interval, mode = self._sanitize(t.get("key"), t.get("interval"), t.get("mode"))
@@ -416,6 +418,7 @@ class Api:
                 ],
                 "hook": bool(self._engine.is_hook_active()),
                 "mutex": bool(self._engine.mutex_mode),
+                "injection": self._engine.get_injection_info(),
                 "cfg": self._cfg,
                 "perf": self._perf(),
             }
@@ -481,6 +484,15 @@ class Api:
         self._autosave()
         return {"ok": True}
 
+    def set_injection(self, mode):
+        """auto = 硬件可用就硬件，否则系统模拟；winapi = 强制系统；hardware = 强制硬件。"""
+        if mode not in ("auto", "winapi", "hardware"):
+            return {"ok": False, "msg": "未知的注入方式"}
+        with self._lock:
+            self._engine.set_injection_mode(mode)
+            self._autosave()
+        return {"ok": True, "injection": self._engine.get_injection_info()}
+
     def set_hook(self, active):
         self._engine.set_hook_active(bool(active))
         if not active:
@@ -511,8 +523,9 @@ class Api:
             return {"ok": False}
         path = target[0] if isinstance(target, (list, tuple)) else target
         payload = {
-            "version": 3,
+            "version": 4,
             "mutex_mode": self._engine.mutex_mode,
+            "injection_mode": self._engine.get_injection_mode(),
             "tasks": [
                 {
                     "key": t["key"],
@@ -570,6 +583,8 @@ class Api:
                 self._engine.add_task(tid, key, interval, mode, enabled)
             if isinstance(data, dict) and "mutex_mode" in data:
                 self._engine.set_mutex_mode(bool(data["mutex_mode"]))
+            if isinstance(data, dict) and data.get("injection_mode"):
+                self._engine.set_injection_mode(data["injection_mode"])
             self._autosave()
         self._cfg = Path(path).stem
         return {"ok": True}

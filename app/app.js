@@ -52,13 +52,14 @@ const demo = {
   cfg: '演示模式',
   hook: true,
   mutex: false,
+  injection: { mode: 'auto', state: '硬件驱动', hardware: 'ready', error: '' },
   seq: 4
 };
 
 const DemoApi = {
   async get_state() {
     const perf = { cpu: 0.4 + Math.random() * 0.6, mem: 34.2 };
-    return { ok: true, tasks: demo.tasks, hook: demo.hook, mutex: demo.mutex, cfg: demo.cfg, perf };
+    return { ok: true, tasks: demo.tasks, hook: demo.hook, mutex: demo.mutex, cfg: demo.cfg, perf, injection: demo.injection };
   },
   async add(key, interval, mode) {
     demo.tasks.push({ id: 'demo-' + demo.seq++, key, interval, mode, enabled: true, running: false });
@@ -80,6 +81,10 @@ const DemoApi = {
     return { ok: true };
   },
   async set_mutex(v) { demo.mutex = v; return { ok: true }; },
+  async set_injection(m) {
+    demo.injection = { ...demo.injection, mode: m, state: m === 'winapi' ? '系统模拟' : (m === 'hardware' ? '硬件驱动' : demo.injection.state) };
+    return { ok: true, injection: demo.injection };
+  },
   async set_hook(v) { demo.hook = v; if (!v) demo.tasks.forEach((t) => (t.running = false)); return { ok: true }; },
   async set_hotkey_enabled() { return { ok: true }; },
   async stop_all() { demo.tasks.forEach((t) => (t.running = false)); return { ok: true }; },
@@ -96,7 +101,10 @@ async function call(method, ...args) {
 }
 
 /* ---------- 状态 ---------- */
-let state = { tasks: [], hook: true, mutex: false, cfg: 'untitled', perf: { cpu: null, mem: null } };
+let state = {
+  tasks: [], hook: true, mutex: false, cfg: 'untitled', perf: { cpu: null, mem: null },
+  injection: { mode: 'auto', state: '—', hardware: 'pending', error: '' }
+};
 let selectedId = null;
 let signature = null;
 let dialog = null;         // { id | null, key, interval, mode }
@@ -199,6 +207,24 @@ function paintChrome() {
   document.querySelector('.win').classList.toggle('paused', !on);
 
   $('#mutexBtn').classList.toggle('on', state.mutex);
+
+  // 注入方式：三段切换 + 状态点（橙 = 真的走了硬件驱动）
+  const inj = state.injection || { mode: 'auto', state: '—', hardware: 'pending', error: '' };
+  document.querySelectorAll('.inj-seg').forEach((b) => {
+    const m = b.dataset.inj;
+    const on = m === inj.mode;
+    b.classList.toggle('on', on);
+    b.classList.toggle('unavailable', m === 'hardware' && inj.hardware !== 'ready');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const dot = $('#injDot');
+  const hwReady = inj.hardware === 'ready';
+  // 橙点 = 硬件驱动真的可用；空心 = 没装驱动/包里没带库
+  dot.classList.toggle('hw', hwReady);
+  dot.classList.toggle('err', !hwReady);
+  const hwText = { ready: '驱动就绪', error: '驱动未就绪', missing: '缺少 interception', pending: '检测中' }[inj.hardware] || '—';
+  $('#injBox').title = `当前注入：${inj.state || '—'}｜硬件：${hwText}`
+    + (inj.error ? `\n${inj.error}` : '');
 
   const p = state.perf || {};
   $('#perf').textContent = `CPU ${p.cpu == null ? '--' : p.cpu.toFixed(1) + '%'} / MEM ${p.mem == null ? '--' : p.mem.toFixed(1) + 'M'}`;
@@ -402,6 +428,31 @@ $('#mutexBtn').addEventListener('click', async () => {
   state.mutex = !state.mutex;
   paintChrome();
   await call('set_mutex', state.mutex).catch(() => {});
+});
+
+/* ---------- 注入方式 ---------- */
+document.querySelectorAll('.inj-seg').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const mode = btn.dataset.inj;
+    if (mode === (state.injection || {}).mode) return;
+    state.injection = { ...(state.injection || {}), mode };
+    paintChrome();
+    const r = await call('set_injection', mode).catch(() => null);
+    if (r && r.ok) {
+      if (r.injection) state.injection = r.injection;
+      paintChrome();
+      if (mode === 'hardware' && r.injection && r.injection.hardware !== 'ready') {
+        toast(r.injection.error || '未检测到 Interception 驱动');
+      } else if (mode === 'winapi') {
+        toast('强制系统模拟');
+      } else if (mode === 'hardware') {
+        toast('强制硬件驱动注入');
+      }
+    } else {
+      toast((r && r.msg) || '切换失败');
+      refresh();
+    }
+  });
 });
 
 /* ---------- 监听开关（顶部状态牌 / F8） ---------- */

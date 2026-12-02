@@ -295,6 +295,30 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
   font-family:'Punch Text';font-weight:600;font-size:9.5px;letter-spacing:.14em;
   padding:5px 7px;transition:background .1s linear,color .1s linear;
 }
+/* ---------- 注入方式：三分段 ---------- */
+.inj{
+  display:inline-flex;align-items:center;gap:0;
+  border:2px solid var(--ink);height:24px;flex:0 0 auto;
+}
+.inj-lbl{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:'Punch Text';font-weight:600;font-size:8.5px;letter-spacing:.16em;
+  padding:0 7px 0 6px;color:var(--ink-60);
+}
+.inj-dot{width:6px;height:6px;background:var(--ink);display:block;flex:0 0 auto}
+.inj-dot.hw{background:var(--sig)}
+.inj-dot.err{background:transparent;border:1px solid var(--ink);opacity:.5}
+.inj-seg{
+  font-family:'Punch Text';font-weight:600;font-size:8.5px;letter-spacing:.1em;
+  padding:0 6px;height:100%;border-left:1px solid rgba(13,13,13,.25);
+  color:var(--ink);transition:background .1s linear,color .1s linear,opacity .1s linear;
+  white-space:nowrap;
+}
+.inj-seg:first-of-type{border-left:1px solid var(--ink)}
+.inj-seg:hover{background:rgba(13,13,13,.08)}
+.inj-seg.on{background:var(--ink);color:var(--paper)}
+.inj-seg.unavailable{opacity:.34;background-image:repeating-linear-gradient(45deg,var(--ink) 0 1px,transparent 1px 4px)}
+.inj-seg.unavailable.on{color:var(--paper)}
 .box{width:12px;height:12px;border:2px solid currentColor;display:grid;place-items:center;flex:0 0 auto}
 .box::after{content:'';width:5px;height:5px;background:transparent}
 .toggle.on .box::after{background:var(--sig)}
@@ -541,6 +565,9 @@ body.modal .toast{display:none}
 /* C. 缩略图：只留「能不能触发」和「哪几个键」 */
 @media (max-width:460px){
   :root{--pad:10px}
+  .inj{height:21px}
+  .inj-lbl{display:none}
+  .inj-seg{font-size:8px;padding:0 5px;letter-spacing:.04em}
   .titlebar{height:26px}
   .tb-l{display:flex;flex:1;padding:0 8px;font-size:10.5px;gap:6px}
   .tb-c{display:none}
@@ -582,6 +609,8 @@ body.modal .toast{display:none}
 /* D. 极窄：还能点，但只显示最必要的信息 */
 @media (max-width:360px){
   :root{--pad:8px}
+  .inj{height:19px}
+  .inj-seg{font-size:7.5px;padding:0 3px}
   .wbtn{width:27px}
   .hook{padding:5px 7px 6px}
   .hook-main b{font-size:16px}

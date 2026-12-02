@@ -330,6 +330,9 @@ class HardwareInjector:
     def available(self):
         return hw_interception is not None and HWKeyStroke is not None and HWKeyFlag is not None and hw_keycodes is not None
 
+    def is_ready(self):
+        return self._ready
+
     def _pick_keyboard_device(self):
         if not self._ctx:
             return None
@@ -674,6 +677,8 @@ class EngineController:
         self._key_state_cache: Dict[int, bool] = {}
         self._poll_thread = threading.Thread(target=self._poll_key_states_loop, daemon=True)
         self._poll_thread.start()
+        # 启动时就探一次驱动，界面能立刻显示「硬件可用 / 未装驱动」
+        threading.Thread(target=self._hardware.ensure_ready, daemon=True).start()
 
     def set_mutex_mode(self, enabled: bool):
         self.mutex_mode = enabled
@@ -701,6 +706,25 @@ class EngineController:
     def get_injection_state(self):
         with self._input_mode_lock:
             return self._injection_state
+
+    def get_injection_info(self):
+        """给界面用：当前模式、最近一次注入结果、硬件是否真的能用。"""
+        hw = self._hardware
+        if hw.is_ready():
+            hardware = "ready"
+        elif not hw.available():
+            hardware = "missing"      # 打包里没带 interception
+        elif hw.last_error:
+            hardware = "error"        # 库在，但驱动没装/打不开
+        else:
+            hardware = "pending"
+        with self._input_mode_lock:
+            return {
+                "mode": self._injection_mode,
+                "state": self._injection_state,
+                "hardware": hardware,
+                "error": hw.last_error,
+            }
 
     def _set_injection_state(self, value: str):
         with self._input_mode_lock:

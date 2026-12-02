@@ -2,3 +2,4 @@ keyboard
 ttkbootstrap
 psutil
 interception-python
+pywebview>=6.0
