@@ -42,3 +42,15 @@ app.*.map.json
 
 /_pycache_/
 /dist/
+/build/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# 本地工具与临时产物
+.workbuddy/
+_shots/
+_icopreview/

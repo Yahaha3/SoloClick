@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoloClick · 视觉方向提案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Archivo+Black&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ 提案页外壳 ============ */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:#e6e4dc;color:#141510;
+  font-family:'Instrument Sans',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.wrap{max-width:1260px;margin:0 auto;padding:0 30px 110px}
+
+/* Masthead */
+.mast{background:#131410;color:#e9e7dd;padding:56px 30px 40px;position:relative;overflow:hidden}
+.mast-in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:end}
+.mast .kick{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;color:#8f8f80}
+.mast h1{
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+  font-size:clamp(38px,5.4vw,72px);line-height:1.06;letter-spacing:-.03em;
+  margin:14px 0 26px;max-width:15ch;
+}
+.mast h1 em{font-style:normal;color:#ffb02e}
+.mast p{font-size:14px;line-height:1.65;color:#b3b2a5;margin:0 0 8px;max-width:34ch}
+.mast .meta{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:#71715f;border-top:1px solid #33342b;padding-top:14px;margin-top:18px}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(230,228,220,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(20,21,16,.16)}
+.nav-in{max-width:1200px;margin:0 auto;padding:0 30px;display:flex;gap:0;overflow-x:auto}
+.nav a{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-decoration:none;
+  color:#5d5c51;padding:13px 18px;border-left:1px solid rgba(20,21,16,.1);white-space:nowrap;
+}
+.nav a:first-child{border-left:none}
+.nav a:hover{color:#141510;background:rgba(20,21,16,.05)}
+
+/* Section */
+.dir{padding:58px 0 18px;border-bottom:1px solid rgba(20,21,16,.14)}
+.dhead{display:grid;grid-template-columns:52px 1fr 200px;gap:22px;align-items:start;margin-bottom:26px}
+.dnum{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#87867a;padding-top:9px;border-top:2px solid #141510}
+.dhead h2{
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:32px;line-height:1;
+  letter-spacing:-.02em;margin:0 0 10px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+}
+.dhead h2 .dzh{font-family:'Instrument Sans',sans-serif;font-weight:400;font-size:15px;letter-spacing:0;color:#5d5c51}
+.dlede{margin:0;font-size:14.5px;line-height:1.7;max-width:62ch;color:#33342c}
+.dtags{display:flex;flex-direction:column;gap:6px;align-items:flex-end;padding-top:6px}
+.dtags span{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;color:#6a695e;border:1px solid rgba(20,21,16,.2);padding:3px 8px;border-radius:99px}
+
+.dbody{display:grid;grid-template-columns:246px minmax(0,1fr);gap:34px;align-items:start}
+.dstage{min-width:0}
+.spec{display:flex;flex-direction:column;gap:22px;padding-top:4px}
+.spec h4{
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.16em;
+  color:#8a897d;margin:0 0 9px;font-weight:500;
+}
+.sw{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sw li{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:10px}
+.sw i{width:18px;height:18px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.sw b{font-weight:500;color:#2b2c24;letter-spacing:.02em}
+.sw span{color:#8a897d;font-size:9.5px}
+.tpair{margin:0 0 4px;font-size:15px;line-height:1.2}
+.tnote{margin:0;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.6;color:#7c7b6f}
+.spec p.sm{margin:0;font-size:12.5px;line-height:1.7;color:#3f4038}
+.effort{display:flex;gap:3px;margin-top:6px}
+.effort i{width:12px;height:3px;background:rgba(20,21,16,.16)}
+.effort i.on{background:#141510}
+
+/* Stage */
+.stage{position:relative;overflow:hidden;box-shadow:0 26px 60px -26px rgba(20,21,16,.5),0 2px 0 rgba(0,0,0,.06)}
+.dcap{margin:12px 0 0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.6;color:#7c7b6f}
+
+/* ================================================================
+   01 · RACK
+   ================================================================ */
+.s-rack{background:#1b1c16}
+.rack{
+  position:relative;padding:26px 26px 20px;min-height:470px;
+  background:linear-gradient(178deg,#33342b 0%,#2a2b23 42%,#22231c 100%);
+  color:#c6c4b4;font-family:'Saira Condensed',sans-serif;
+}
+.rack::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,rgba(0,0,0,.05) 1px 3px);
+  opacity:.55;
+}
+.rack::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -3px 14px rgba(0,0,0,.55);
+}
+.rack>*{position:relative;z-index:2}
+.screw{position:absolute;width:12px;height:12px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 34% 28%,#787968,#2a2b23 70%);
+  box-shadow:inset 0 0 0 1px #12130d,0 1px 1px rgba(255,255,255,.14),inset 0 -1px 2px rgba(0,0,0,.6)}
+.screw::after{content:'';position:absolute;left:2px;right:2px;top:5px;height:1.5px;background:#14150f;transform:rotate(24deg);box-shadow:0 0 0 .5px rgba(255,255,255,.12)}
+.screw.a{left:8px;top:8px}.screw.b{right:8px;top:8px}
+.screw.c{left:8px;bottom:8px}.screw.d{right:8px;bottom:8px}
+
+.rk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+  padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #14150f;
+  box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.rk-logo{font-size:25px;font-weight:700;letter-spacing:.16em;color:#dedcd0;line-height:1;
+  text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.14)}
+.rk-logo em{font-style:normal;font-weight:500;color:#ffb02e;letter-spacing:.24em;font-size:14px;margin-left:8px;
+  text-shadow:0 0 14px rgba(255,176,46,.4)}
+.rk-meta{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;color:#7d7d6c;line-height:1.8;text-align:right}
+.rk-meta b{color:#b9b7a6;font-weight:500}
+
+.ch{display:grid;grid-template-columns:42px 54px 1fr 1fr 30px;gap:15px;align-items:center;
+  padding:11px 14px;margin-bottom:7px;border-radius:2px;
+  background:linear-gradient(180deg,#3b3c33,#2b2c24 55%,#262720);
+  border:1px solid #15160f;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 5px rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.4)}
+.ch-id{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;color:#8b8a77;
+  border-right:1px solid #1a1b13;padding-right:8px;line-height:1.4}
+.ch-id b{display:block;font-family:'Saira Condensed';font-size:19px;font-weight:700;color:#dcdacc;letter-spacing:.04em;
+  text-shadow:0 1px 0 #000}
+
+.keycap{
+  width:52px;height:52px;border-radius:7px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#55564a 0%,#3e3f35 46%,#34352c 100%);
+  color:#efeee2;font-family:'Saira Condensed';font-size:22px;font-weight:700;letter-spacing:.02em;
+  text-shadow:0 1px 1px rgba(0,0,0,.75),0 -1px 0 rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -3px 6px rgba(0,0,0,.4),0 4px 0 #1c1d16,0 6px 9px rgba(0,0,0,.5);
+  transform:translateY(-1px);
+}
+.keycap.wide{font-size:13px;letter-spacing:.04em}
+
+.chcell{display:flex;flex-direction:column;gap:5px}
+.ch-lab{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.2em;color:#83826e}
+.ch-screen{
+  font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:500;color:#ffb02e;
+  background:#0e0f09;padding:3px 9px 4px;border-radius:1px;letter-spacing:.06em;line-height:1;
+  box-shadow:inset 0 0 14px rgba(255,176,46,.2),inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.08);
+  display:inline-flex;align-items:baseline;gap:3px;width:fit-content;
+  text-shadow:0 0 9px rgba(255,176,46,.55)
+}
+.ch-screen em{font-style:normal;font-size:10px;color:#8a6a2e;letter-spacing:.1em}
+.ch-txt{font-family:'Saira Condensed';font-size:15px;font-weight:600;letter-spacing:.16em;color:#d5d3c3;
+  text-shadow:0 1px 0 #000}
+.ch-rocker{
+  display:flex;align-items:center;gap:6px;
+}
+.ch-rocker i{width:24px;height:12px;border-radius:2px;background:#1a1b13;position:relative;box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.1)}
+.ch-rocker i::after{content:'';position:absolute;top:1px;left:1px;width:10px;height:10px;border-radius:1px;
+  background:linear-gradient(180deg,#6d6e5d,#45463a);box-shadow:0 1px 1px rgba(0,0,0,.6)}
+.ch-rocker i.on::after{left:13px;background:linear-gradient(180deg,#ffc250,#e08c1a);box-shadow:0 0 8px rgba(255,176,46,.7)}
+.led{width:11px;height:11px;border-radius:50%;background:#2a2b20;margin:0 auto;
+  box-shadow:inset 0 1px 2px #000,inset 0 0 0 1px #161710}
+.led.on{background:radial-gradient(circle at 38% 32%,#ffd9a0,#ff6a3d 55%,#c2271a);
+  box-shadow:0 0 10px rgba(255,90,60,.85),0 0 22px rgba(255,90,60,.35),inset 0 0 0 1px #5a1a10}
+.led.g{background:radial-gradient(circle at 38% 32%,#d8ffcf,#63d84f 55%,#1f7a18);
+  box-shadow:0 0 10px rgba(99,216,79,.7),inset 0 0 0 1px #1b4a14}
+
+.rk-foot{display:flex;align-items:center;gap:20px;margin-top:16px;padding-top:14px;
+  border-top:1px solid #14150f;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.rk-sw{display:flex;align-items:center;gap:9px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.16em;color:#9a9987}
+.rk-sw i{width:34px;height:16px;border-radius:2px;background:#161710;position:relative;box-shadow:inset 0 1px 4px #000,0 1px 0 rgba(255,255,255,.1)}
+.rk-sw i::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:12px;border-radius:1px;
+  background:linear-gradient(180deg,#71725f,#4a4b3e);box-shadow:0 1px 2px rgba(0,0,0,.7)}
+.rk-sw i.on::after{left:19px;background:linear-gradient(180deg,#ffc250,#e08c1a);box-shadow:0 0 9px rgba(255,176,46,.8)}
+.rk-stat{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:#ffb02e}
+.rk-stat b{font-weight:500;color:#7d7d6c;letter-spacing:.2em}
+.rk-perf{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:#6f6f5f}
+.rk-btn{font-family:'Saira Condensed';font-size:11px;font-weight:600;letter-spacing:.18em;color:#c9c7b6;
+  padding:6px 14px;border:1px solid #14150f;border-radius:2px;background:linear-gradient(180deg,#3d3e34,#2a2b22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 #131409}
+
+/* ================================================================
+   02 · PULSE
+   ================================================================ */
+.s-pulse{background:#e9e6da}
+.pulse{
+  position:relative;padding:34px 38px 30px;min-height:470px;color:#1c231e;
+  background:
+    linear-gradient(rgba(40,70,58,.09) 1px,transparent 1px) 0 0/100% 15px,
+    linear-gradient(90deg,rgba(40,70,58,.09) 1px,transparent 1px) 0 0/15px 100%,
+    linear-gradient(rgba(40,70,58,.05) 1px,transparent 1px) 0 0/100% 75px,
+    linear-gradient(90deg,rgba(40,70,58,.05) 1px,transparent 1px) 0 0/75px 100%,
+    #f6f3e9;
+}
+.pulse::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:14px;
+  background:radial-gradient(circle,#cec9b6 2.6px,transparent 3px) 0 0/14px 22px repeat-y}
+.pulse::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:rgba(28,35,30,.12)}
+.pl-top{display:flex;justify-content:space-between;align-items:flex-start;
+  border-bottom:2px solid #1c231e;padding-bottom:12px;margin-bottom:6px}
+.pl-k{display:block;font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:.22em;color:#41493f;line-height:1.9}
+.pl-k b{font-weight:700;color:#c0362a}
+.pl-h{font-family:'Courier Prime',monospace;font-weight:700;font-size:29px;letter-spacing:-.01em;margin:8px 0 2px;line-height:1}
+.pl-sub{font-family:'Courier Prime',monospace;font-size:11px;color:#5c645a;letter-spacing:.06em;margin:0}
+.pl-stamp{
+  font-family:'Courier Prime',monospace;font-size:11px;font-weight:700;letter-spacing:.16em;color:#c0362a;
+  border:2px solid #c0362a;padding:5px 9px;transform:rotate(-3.5deg);text-align:center;line-height:1.3;
+  box-shadow:inset 0 0 0 1px rgba(192,54,42,.28)
+}
+.pl-lanes{margin-top:20px}
+.lane{display:grid;grid-template-columns:34px 96px 1fr 76px 20px;gap:12px;align-items:center;
+  padding:11px 0;border-bottom:1px solid rgba(28,35,30,.28)}
+.lane-id{font-family:'Courier Prime',monospace;font-size:20px;font-weight:700;line-height:1;
+  border-left:3px solid #1c231e;padding-left:7px}
+.lane.run .lane-id{border-left-color:#c0362a;color:#c0362a}
+.lane-meta{font-family:'Courier Prime',monospace;font-size:9.5px;letter-spacing:.1em;color:#4c544a;line-height:1.5;white-space:nowrap}
+.lane-meta b{display:block;font-size:11px;font-weight:700;color:#1c231e;letter-spacing:.04em}
+.trace{position:relative;height:26px;overflow:hidden}
+.trace .base{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(28,35,30,.35)}
+.trace .ticks{position:absolute;left:0;right:0;top:0;bottom:0;
+  background:repeating-linear-gradient(90deg,currentColor 0 1.6px,transparent 1.6px 8px);
+  -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 1.6px,transparent 1.6px 8px);
+  opacity:.85}
+.trace .spike{position:absolute;bottom:50%;width:1.6px;background:currentColor}
+.trace .spike.dn{top:50%;bottom:auto}
+.lane.run .trace{color:#c0362a}
+.lane.idle .trace{color:#9aa79b}
+.lane.idle .ticks{opacity:.4}
+.lane-val{font-family:'Courier Prime',monospace;font-size:22px;font-weight:700;text-align:right;line-height:1;
+  font-variant-numeric:tabular-nums}
+.lane-val em{font-style:normal;font-size:10px;font-weight:400;color:#5c645a;margin-left:2px}
+.lane-st{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.06em;text-align:right}
+.lane.run .lane-st{color:#c0362a}
+.lane.idle .lane-st{color:#8b958a}
+.pl-foot{display:flex;align-items:center;gap:22px;margin-top:18px;padding-top:12px;border-top:1px solid rgba(28,35,30,.3);
+  font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:.1em;color:#3f4740}
+.pl-check{display:flex;align-items:center;gap:7px}
+.pl-check i{width:13px;height:13px;border:1.5px solid #1c231e;display:grid;place-items:center;position:relative}
+.pl-check.on i::after{content:'';width:9px;height:9px;background:#c0362a;display:block}
+.pl-spacer{margin-left:auto;color:#6d7568}
+.pl-note{position:absolute;right:38px;bottom:64px;font-family:'Courier Prime',monospace;font-size:9px;
+  color:#8b948a;letter-spacing:.08em;transform:rotate(-1.2deg)}
+
+/* ================================================================
+   03 · PUNCH
+   ================================================================ */
+.s-punch{background:#eae8e1}
+.punch{display:grid;grid-template-columns:54px 1fr;min-height:470px;background:#eae8e1;color:#0d0d0d}
+.pu-side{
+  background:#0d0d0d;color:#eae8e1;display:flex;flex-direction:column;align-items:center;
+  justify-content:space-between;padding:20px 0;font-family:'Archivo',sans-serif;
+}
+.pu-side .v{writing-mode:vertical-rl;font-family:'Archivo Black';font-size:12px;letter-spacing:.16em;transform:rotate(180deg)}
+.pu-side .dot{width:6px;height:6px;border-radius:50%;background:#ff4b0a}
+.pu-main{padding:30px 34px 26px;display:flex;flex-direction:column}
+.pu-head{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;
+  border-bottom:3px solid #0d0d0d;padding-bottom:14px}
+.pu-head h3{font-family:'Archivo Black';font-size:42px;line-height:1.06;letter-spacing:-.045em;margin:0}
+.pu-head h3 span{color:#ff4b0a}
+.pu-meta{font-family:'Archivo',sans-serif;font-size:9px;font-weight:600;letter-spacing:.2em;text-align:right;line-height:2;color:#4a4a44}
+.prows{margin-top:2px}
+.prow{display:grid;grid-template-columns:26px 62px 1fr 82px 62px;gap:14px;align-items:center;
+  padding:12px 0;border-bottom:2px solid #0d0d0d}
+.prow:last-child{border-bottom:none}
+.hole{width:15px;height:15px;border-radius:50%;background:#eae8e1;
+  box-shadow:inset 0 0 0 2px #0d0d0d,inset 0 2px 4px rgba(0,0,0,.45)}
+.pu-key{font-family:'Archivo Black';font-size:26px;line-height:1;letter-spacing:-.02em}
+.pu-key.sm{font-size:12px;letter-spacing:.06em;line-height:1.1}
+.pu-num{font-family:'Archivo Black';font-size:52px;line-height:.78;letter-spacing:-.05em;
+  font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:4px}
+.pu-num em{font-style:normal;font-family:'Archivo',sans-serif;font-weight:600;font-size:9px;letter-spacing:.14em;color:#6b6b62}
+.pu-mode{font-family:'Archivo',sans-serif;font-size:9px;font-weight:600;letter-spacing:.16em;line-height:1.6;color:#33332e}
+.pu-state{font-family:'Archivo',sans-serif;font-size:9px;font-weight:600;letter-spacing:.16em;text-align:right}
+.pu-state.live{color:#ff4b0a}
+.pu-state.live::before{content:'';display:inline-block;width:7px;height:7px;background:#ff4b0a;margin-right:6px;vertical-align:1px}
+.pu-foot{display:flex;align-items:center;gap:24px;margin-top:auto;padding-top:16px;border-top:3px solid #0d0d0d;
+  font-family:'Archivo',sans-serif;font-size:9px;font-weight:600;letter-spacing:.16em;color:#33332e}
+.pu-box{width:14px;height:14px;border:2px solid #0d0d0d;display:inline-grid;place-items:center;margin-right:7px;vertical-align:-2px}
+.pu-box.on{background:#0d0d0d}
+.pu-box.on::after{content:'';width:6px;height:6px;background:#ff4b0a}
+.pu-right{margin-left:auto;font-variant-numeric:tabular-nums;letter-spacing:.1em}
+
+/* ================================================================
+   04 · KINETIC
+   ================================================================ */
+.s-kin{background:#0b0c0d}
+.kin{position:relative;overflow:hidden;min-height:404px;padding:0;display:flex;flex-direction:column;
+  background:#101215;color:#f2f3ee;font-family:'Barlow',sans-serif}
+.kin-lines{position:absolute;inset:-30% -10%;pointer-events:none;
+  background:repeating-linear-gradient(72deg,rgba(228,255,60,.11) 0 2px,transparent 2px 26px);
+  transform:translateX(-6%)}
+.kin-lines::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(100deg,rgba(16,18,21,.94) 20%,rgba(16,18,21,.2) 62%,rgba(16,18,21,.9))}
+.kin-in{position:relative;z-index:2;padding:26px 30px 0;flex:1 1 auto;min-width:0;
+  display:flex;flex-direction:column;min-height:0}
+.kin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;border-bottom:1px solid rgba(242,243,238,.16);padding-bottom:14px;min-width:0}
+.kin-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:40px;
+  line-height:.9;letter-spacing:-.01em;text-transform:uppercase}
+.kin-title span{color:#e4ff3c}
+.kin-sub{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.24em;color:#8b9088;margin-top:8px}
+.kin-speed{text-align:right;display:flex;align-items:baseline;gap:5px;flex:0 0 auto}
+.kin-speed b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:58px;line-height:.8;
+  color:#e4ff3c;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kin-speed em{font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:9px;letter-spacing:.16em;color:#9aa093}
+.krows{margin:auto 0;display:flex;flex-direction:column;gap:2px}
+.krow{display:flex;align-items:center;gap:16px;
+  padding:12px 12px 12px 10px;background:linear-gradient(90deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  transform:skewX(-9deg);border-left:2px solid rgba(228,255,60,.5)}
+.krow.hot{border-left-color:#e4ff3c;background:linear-gradient(90deg,rgba(228,255,60,.1),rgba(255,255,255,.015))}
+.krow>*{transform:skewX(9deg)}
+.kk{flex:0 0 56px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:26px;line-height:1;
+  letter-spacing:.02em;color:#f2f3ee}
+.kk.sm{font-size:10px;letter-spacing:.14em;font-style:normal;font-weight:600;color:#c6cabf;line-height:1.2}
+.kinfo{flex:0 0 132px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;color:#8b9088;white-space:nowrap}
+.kinfo b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:22px;
+  color:#f2f3ee;letter-spacing:0;margin-right:3px;vertical-align:-2px}
+.kbar{flex:1 1 auto;min-width:30px;height:7px;background:rgba(242,243,238,.14);position:relative;overflow:hidden}
+.kbar i{position:absolute;left:0;top:0;bottom:0;background:#e4ff3c;animation:kbpulse 1.6s ease-in-out infinite}
+.kbar.dim i{background:#5d635c;animation:none}
+@keyframes kbpulse{0%,100%{opacity:1}50%{opacity:.45}}
+.kst{flex:0 0 40px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-align:right;color:#6f756c}
+.kst.on{color:#e4ff3c}
+.kin-foot{display:flex;align-items:center;gap:18px;margin-top:14px;padding:12px 0;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.16em;color:#8b9088;
+  border-top:1px solid rgba(242,243,238,.16)}
+.kin-pill{border:1px solid rgba(228,255,60,.5);color:#e4ff3c;padding:3px 8px}
+.kin-marq{margin-top:auto;flex:0 0 auto;position:relative;z-index:3;background:#e4ff3c;color:#0b0c0d;overflow:hidden;padding:7px 0;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:13px;letter-spacing:.28em}
+.mrun{display:flex;width:max-content;animation:kinmar 14s linear infinite;white-space:nowrap}
+@keyframes kinmar{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ================================================================
+   05 · AMBER
+   ================================================================ */
+.s-amb{background:#0f0b06}
+.amb{min-height:404px;padding:20px 22px;display:flex;flex-direction:column;background:
+  radial-gradient(ellipse at 50% 0%,rgba(255,171,46,.09),transparent 62%),#17120c;
+  color:#ffab2e;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.5;
+  text-shadow:0 0 12px rgba(255,171,46,.35)}
+.amb::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);opacity:.5}
+.amb{position:relative}
+.amb-top{display:flex;justify-content:space-between;gap:12px;color:#c98d33;
+  border-bottom:1px solid #6b4a1c;padding-bottom:5px;margin-bottom:12px;font-size:10.5px;letter-spacing:.14em}
+.amb-panes{display:grid;grid-template-columns:1.62fr 1fr;gap:14px;flex:1 1 auto;min-height:0;align-items:stretch}
+.amb-pane{position:relative;border:1px solid #6b4a1c;padding:16px 12px 12px;
+  box-shadow:inset 0 0 30px rgba(255,171,46,.05)}
+.amb-ttl{position:absolute;top:-8px;left:12px;background:#17120c;padding:0 6px;font-size:9px;letter-spacing:.2em;color:#c98d33}
+.arow{display:grid;grid-template-columns:1.15fr .95fr 1.15fr 1.35fr;gap:4px;font-size:11px;letter-spacing:.03em}
+.arow.h{color:#9a6c2a;font-size:9px;letter-spacing:.16em;margin-bottom:4px}
+.arow.sel{background:#ffab2e;color:#1a130a;text-shadow:none;margin:2px -4px;padding:1px 4px}
+.arow+.arow{margin-top:4px}
+.asys{font-size:10.5px;line-height:2.1;letter-spacing:.04em}
+.asys span{display:inline-block;width:64px;color:#9a6c2a;letter-spacing:.1em}
+.asys b{font-weight:400;color:#ffd08a}
+.amb-cmd{margin-top:14px;border-top:1px solid #6b4a1c;padding-top:8px;font-size:11px;color:#c98d33;display:flex;align-items:center;gap:6px}
+.cur{display:inline-block;width:8px;height:13px;background:#ffab2e;animation:blink 1.1s steps(1) infinite;vertical-align:-2px}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.amb-note{position:absolute;right:22px;bottom:10px;font-size:8.5px;letter-spacing:.14em;color:#5e4118}
+
+/* ============ 收尾 ============ */
+.tail{padding:56px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.tail h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0 0 14px}
+.tail p{font-size:13.5px;line-height:1.75;color:#33342c;margin:0 0 12px}
+.tail table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:10.5px}
+.tail th{text-align:left;font-weight:500;color:#8a897d;letter-spacing:.1em;border-bottom:1px solid #141510;padding:8px 6px}
+.tail td{padding:9px 6px;border-bottom:1px solid rgba(20,21,16,.13);color:#2b2c24}
+.tail td:first-child{font-weight:600;color:#141510}
+.pick{border-left:3px solid #ff4b0a;padding-left:16px}
+
+@media(max-width:900px){
+  .mast-in{grid-template-columns:1fr;gap:24px}
+  .dhead{grid-template-columns:34px 1fr;gap:14px}
+  .dtags{display:none}
+  .dbody{grid-template-columns:1fr;gap:22px}
+  .dstage{overflow-x:auto;padding-bottom:8px}
+  .stage{min-width:620px}
+  .spec{flex-direction:row;flex-wrap:wrap;gap:20px 32px}
+  .tail{grid-template-columns:1fr}
+  .lane{grid-template-columns:28px 78px 1fr 56px}
+  .lane-st{display:none}
+  .prow{grid-template-columns:20px 44px 1fr 56px}
+  .pu-state{display:none}
+  .amb-panes{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .kbar i,.mrun,.cur{animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-in">
+    <div>
+      <div class="kick">VISUAL DIRECTION / SOLOCLICK 0.2</div>
+      <h1>它是一台<br>会点击的<em>机器</em></h1>
+      <p>不是又一张深色卡片后台。连点器的本质是节拍器、是继电器、是按毫秒走针的仪器——把这件事画出来，比把按钮做圆更重要。</p>
+      <div class="meta">五个方向 · 同一屏结构 · 全部可直接实现</div>
+    </div>
+    <div>
+      <p>每个方案都保留了原有的信息层级：目标按键、间隔、触发模式、运行状态、监听开关、性能条。变的只是它「像什么」。</p>
+      <p style="color:#8f8f80;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em">往下逐个看，末尾有取舍建议。</p>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="#rack">01 RACK</a>
+    <a href="#pulse">02 PULSE</a>
+    <a href="#punch">03 PUNCH</a>
+    <a href="#kinetic">04 KINETIC</a>
+    <a href="#amber">05 AMBER</a>
+    <a href="#tail">取舍</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ================= 01 RACK ================= -->
+  <article class="dir" id="rack">
+    <div class="dhead">
+      <div class="dnum">01</div>
+      <div>
+        <h2>RACK <span class="dzh">机架式连点模块</span></h2>
+        <p class="dlede">把每个任务当成机架上的一个通道模块：有丝印标签、有物理键帽、有琥珀色数码管、有亮着的 LED。你不会「打开设置」，你是在操作一台设备。适合重度用户和游戏玩家——他们要的就是「这是台专业机器」的手感。</p>
+      </div>
+      <div class="dtags"><span>暗色 · 拟物</span><span>硬件隐喻</span><span>信息密度高</span></div>
+    </div>
+    <div class="dbody">
+      <aside class="spec">
+        <div>
+          <h4>Palette</h4>
+          <ul class="sw">
+            <li><i style="background:#22231c"></i><b>#22231C</b><span>机身</span></li>
+            <li><i style="background:#3b3c33"></i><b>#3B3C33</b><span>面板</span></li>
+            <li><i style="background:#ffb02e"></i><b>#FFB02E</b><span>读数</span></li>
+            <li><i style="background:#ff6a3d"></i><b>#FF6A3D</b><span>运行灯</span></li>
+            <li><i style="background:#c6c4b4"></i><b>#C6C4B4</b><span>丝印</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Type</h4>
+          <p class="tpair" style="font-family:'Saira Condensed';font-weight:600;letter-spacing:.08em">Saira Condensed</p>
+          <p class="tpair" style="font-family:'IBM Plex Mono';font-weight:500;font-size:13px">IBM Plex Mono</p>
+          <p class="tnote">窄体工业字做丝印标签，等宽体只负责仪表读数。数字永远对齐。</p>
+        </div>
+        <div>
+          <h4>Layout</h4>
+          <p class="sm">横向通道条，五列固定栅格：通道号 / 键帽 / 速率 / 模式 / 指示灯。四角螺丝钉把整块面板钉住。</p>
+        </div>
+        <div>
+          <h4>Effort</h4>
+          <div class="effort"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          <p class="tnote" style="margin-top:6px">需自绘背景纹理与键帽，tk 只能靠 Canvas / PIL 生图。</p>
+        </div>
+      </aside>
+      <div class="dstage">
+        <div class="stage s-rack">
+          <div class="rack">
+            <span class="screw a"></span><span class="screw b"></span><span class="screw c"></span><span class="screw d"></span>
+            <div class="rk-head">
+              <div class="rk-logo">SOLOCLICK<em>RACK</em></div>
+              <div class="rk-meta">CONFIG <b>untitled.json</b><br>UNIT 01 · 2 OF 3 CH ACTIVE</div>
+            </div>
+
+            <div class="ch">
+              <div class="ch-id">CH<b>1</b></div>
+              <div class="keycap">A</div>
+              <div class="chcell">
+                <span class="ch-lab">RATE</span>
+                <span class="ch-screen">050<em>MS</em></span>
+              </div>
+              <div class="chcell">
+                <span class="ch-lab">MODE</span>
+                <div class="ch-rocker"><i class="on"></i><span class="ch-txt">TOGGLE</span></div>
+              </div>
+              <div class="led on"></div>
+            </div>
+
+            <div class="ch">
+              <div class="ch-id">CH<b>2</b></div>
+              <div class="keycap wide">L-CLK</div>
+              <div class="chcell">
+                <span class="ch-lab">RATE</span>
+                <span class="ch-screen">120<em>MS</em></span>
+              </div>
+              <div class="chcell">
+                <span class="ch-lab">MODE</span>
+                <div class="ch-rocker"><i></i><span class="ch-txt">HOLD</span></div>
+              </div>
+              <div class="led g"></div>
+            </div>
+
+            <div class="ch">
+              <div class="ch-id">CH<b>3</b></div>
+              <div class="keycap wide">SPACE</div>
+              <div class="chcell">
+                <span class="ch-lab">RATE</span>
+                <span class="ch-screen">015<em>MS</em></span>
+              </div>
+              <div class="chcell">
+                <span class="ch-lab">MODE</span>
+                <div class="ch-rocker"><i class="on"></i><span class="ch-txt">TOGGLE</span></div>
+              </div>
+              <div class="led on"></div>
+            </div>
+
+            <div class="rk-foot">
+              <div class="rk-sw"><i class="on"></i>MUTEX</div>
+              <div class="rk-stat"><b>HOOK</b> LISTENING</div>
+              <div class="rk-btn">EXPORT</div>
+              <div class="rk-perf">CPU 0.8% · MEM 32.4M</div>
+            </div>
+          </div>
+        </div>
+        <p class="dcap">通道条即任务行。左侧 CH 号对应列表序号，右侧 LED 代替「运行中/空闲」文字——状态靠颜色读，不靠字读。</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- ================= 02 PULSE ================= -->
+  <article class="dir" id="pulse">
+    <div class="dhead">
+      <div class="dnum">02</div>
+      <div>
+        <h2>PULSE <span class="dzh">纸带记录仪</span></h2>
+        <p class="dlede">连点器输出的本质是一串脉冲，那就把它画成心电图纸：横格纸、朱红墨迹、打字机字体、橡皮图章。整套 UI 变成一张正在被记录的输出单据。这是五个方案里唯一的浅色路线，白天挂着不刺眼，也是最能和「其他连点器都不一样」的一条。</p>
+      </div>
+      <div class="dtags"><span>浅色 · 纸感</span><span>数据可视化</span><span>医疗仪器</span></div>
+    </div>
+    <div class="dbody">
+      <aside class="spec">
+        <div>
+          <h4>Palette</h4>
+          <ul class="sw">
+            <li><i style="background:#f6f3e9"></i><b>#F6F3E9</b><span>纸</span></li>
+            <li><i style="background:#1c231e"></i><b>#1C231E</b><span>墨</span></li>
+            <li><i style="background:#c0362a"></i><b>#C0362A</b><span>朱红</span></li>
+            <li><i style="background:#2a4a3a"></i><b>#2A4A3A</b><span>格线</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Type</h4>
+          <p class="tpair" style="font-family:'Courier Prime';font-weight:700;letter-spacing:.02em">Courier Prime</p>
+          <p class="tnote" style="margin-top:6px">单一家族，靠字号与字重分层。等宽是这里的功能，不是风格：数字必须竖着对齐。</p>
+        </div>
+        <div>
+          <h4>Layout</h4>
+          <p class="sm">每个任务是一条记录泳道：编号 / 参数 / 脉冲轨迹 / 读数。左缘打孔，右缘裁切线。轨迹用重复刻线渲染，运行中才是红色。</p>
+        </div>
+        <div>
+          <h4>Effort</h4>
+          <div class="effort"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+          <p class="tnote" style="margin-top:6px">渐变网格底色 + 等宽字体，纯 tk 可完成。</p>
+        </div>
+      </aside>
+      <div class="dstage">
+        <div class="stage s-pulse">
+          <div class="pulse">
+            <div class="pl-top">
+              <div>
+                <span class="pl-k">SOLOKEYCLICKER · <b>RECORDER</b></span>
+                <h3 class="pl-h">CLICK RECORDER</h3>
+                <p class="pl-sub">连点输出记录 / 时间基准 1:1</p>
+              </div>
+              <div class="pl-stamp">2 RUNNING<br>3 CHANNELS</div>
+            </div>
+
+            <div class="pl-lanes">
+              <div class="lane run">
+                <div class="lane-id">A</div>
+                <div class="lane-meta"><b>50 MS</b>TOGGLE</div>
+                <div class="trace">
+                  <div class="base"></div>
+                  <div class="ticks"></div>
+                  <div class="spike" style="left:26%;height:9px"></div>
+                  <div class="spike dn" style="left:52%;height:12px"></div>
+                  <div class="spike" style="left:78%;height:7px"></div>
+                </div>
+                <div class="lane-val">20<em>/s</em></div>
+                <div class="lane-st">RUN</div>
+              </div>
+
+              <div class="lane idle">
+                <div class="lane-id">L</div>
+                <div class="lane-meta"><b>120 MS</b>HOLD · L-CLK</div>
+                <div class="trace">
+                  <div class="base"></div>
+                  <div class="ticks" style="opacity:.18"></div>
+                </div>
+                <div class="lane-val">8<em>/s</em></div>
+                <div class="lane-st">IDLE</div>
+              </div>
+
+              <div class="lane run">
+                <div class="lane-id">S</div>
+                <div class="lane-meta"><b>15 MS</b>TOGGLE</div>
+                <div class="trace">
+                  <div class="base"></div>
+                  <div class="ticks"></div>
+                  <div class="spike" style="left:18%;height:13px"></div>
+                  <div class="spike" style="left:44%;height:8px"></div>
+                  <div class="spike dn" style="left:66%;height:11px"></div>
+                  <div class="spike" style="left:88%;height:9px"></div>
+                </div>
+                <div class="lane-val">66<em>/s</em></div>
+                <div class="lane-st">RUN</div>
+              </div>
+            </div>
+
+            <div class="pl-foot">
+              <div class="pl-check on"><i></i>互斥模式</div>
+              <div class="pl-check"><i></i>模拟按键反馈音</div>
+              <div class="pl-spacer">CPU 0.8% · MEM 32.4M · HOOK LISTENING</div>
+            </div>
+            <div class="pl-note">— 由 SoloClick 自动记录 —</div>
+          </div>
+        </div>
+        <p class="dcap">轨迹长度 = 当前频率的视觉换算，间隔越短刻线越密。这是唯一一个能让用户「看见」连点速度的方向。</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- ================= 03 PUNCH ================= -->
+  <article class="dir" id="punch">
+    <div class="dhead">
+      <div class="dnum">03</div>
+      <div>
+        <h2>PUNCH <span class="dzh">打孔卡 / 瑞士栅格</span></h2>
+        <p class="dlede">把界面当成一张打孔卡：纯黑粗线、直角、无阴影、无圆角。数字被放大到 52px 成为主角——因为用户真正关心的就是「多少毫秒」。极简到近乎粗暴，适合想做成一个有品牌感的小工具，而不是匿名脚本。</p>
+      </div>
+      <div class="dtags"><span>浅色 · 粗野</span><span>字体即界面</span><span>零装饰</span></div>
+    </div>
+    <div class="dbody">
+      <aside class="spec">
+        <div>
+          <h4>Palette</h4>
+          <ul class="sw">
+            <li><i style="background:#eae8e1"></i><b>#EAE8E1</b><span>纸</span></li>
+            <li><i style="background:#0d0d0d"></i><b>#0D0D0D</b><span>墨</span></li>
+            <li><i style="background:#ff4b0a"></i><b>#FF4B0A</b><span>信号橙</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Type</h4>
+          <p class="tpair" style="font-family:'Archivo Black';font-size:14px;letter-spacing:-.02em">Archivo Black</p>
+          <p class="tpair" style="font-family:'Archivo';font-weight:600;letter-spacing:.14em;font-size:11px">ARCHIVO 600</p>
+          <p class="tnote">一个是巨物，一个是微缩标签。中间不要过渡字号——对比就是全部张力。</p>
+        </div>
+        <div>
+          <h4>Layout</h4>
+          <p class="sm">左侧 54px 黑色书脊（竖排标题），主体五行栅格。所有分隔用 2–3px 实线，取消一切卡片和阴影。</p>
+        </div>
+        <div>
+          <h4>Effort</h4>
+          <div class="effort"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          <p class="tnote" style="margin-top:6px">最省事：没有渐变、没有纹理、没有图片资源。</p>
+        </div>
+      </aside>
+      <div class="dstage">
+        <div class="stage s-punch">
+          <div class="punch">
+            <div class="pu-side">
+              <span class="dot"></span>
+              <span class="v">SOLOKEYCLICKER</span>
+              <span class="dot"></span>
+            </div>
+            <div class="pu-main">
+              <div class="pu-head">
+                <h3>连点<br>控制<span>台</span></h3>
+                <div class="pu-meta">KEYBOARD<br>AUTOCLICKER<br>WINDOWS / X64</div>
+              </div>
+
+              <div class="prows">
+                <div class="prow">
+                  <span class="hole"></span>
+                  <span class="pu-key">A</span>
+                  <span class="pu-num">50<em>MS</em></span>
+                  <span class="pu-mode">开关<br>TOGGLE</span>
+                  <span class="pu-state live">运行</span>
+                </div>
+                <div class="prow">
+                  <span class="hole"></span>
+                  <span class="pu-key sm">L-CLICK</span>
+                  <span class="pu-num">120<em>MS</em></span>
+                  <span class="pu-mode">按压<br>HOLD</span>
+                  <span class="pu-state">空闲</span>
+                </div>
+                <div class="prow">
+                  <span class="hole"></span>
+                  <span class="pu-key sm">SPACE</span>
+                  <span class="pu-num">15<em>MS</em></span>
+                  <span class="pu-mode">开关<br>TOGGLE</span>
+                  <span class="pu-state live">运行</span>
+                </div>
+              </div>
+
+              <div class="pu-foot">
+                <span><span class="pu-box on"></span>MUTEX</span>
+                <span><span class="pu-box"></span>HOOK</span>
+                <span class="pu-right">CPU 0.8 / MEM 32.4M / 2 ACTIVE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="dcap">圆孔对应打孔卡的定位孔，也顺手当行首标记。删掉所有按钮后，「添加/编辑」改为双击行与底部命令条。</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- ================= 04 KINETIC ================= -->
+  <article class="dir" id="kinetic">
+    <div class="dhead">
+      <div class="dnum">04</div>
+      <div>
+        <h2>KINETIC <span class="dzh">速度遥测</span></h2>
+        <p class="dlede">既然产品卖点是「快」，就让界面本身在跑：斜切的面板、斜体压缩字、不断扫过的速度线、底部滚动的跑马灯。荧光黄绿替代常见的霓虹绿，配上近黑蓝。这是最有攻击性的一个方向，也最容易被截图传播。</p>
+      </div>
+      <div class="dtags"><span>暗色 · 高能</span><span>动效驱动</span><span>赛车遥测</span></div>
+    </div>
+    <div class="dbody">
+      <aside class="spec">
+        <div>
+          <h4>Palette</h4>
+          <ul class="sw">
+            <li><i style="background:#101215"></i><b>#101215</b><span>背景</span></li>
+            <li><i style="background:#e4ff3c"></i><b>#E4FF3C</b><span>荧光</span></li>
+            <li><i style="background:#f2f3ee"></i><b>#F2F3EE</b><span>主字</span></li>
+            <li><i style="background:#5d635c"></i><b>#5D635C</b><span>静默</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Type</h4>
+          <p class="tpair" style="font-family:'Barlow Condensed';font-weight:800;font-style:italic;font-size:18px">Barlow Condensed 800i</p>
+          <p class="tpair" style="font-family:'IBM Plex Mono';font-size:12px">IBM Plex Mono</p>
+          <p class="tnote">斜体压缩字负责速度感，等宽体只做参数。斜体不是装饰，它就是方向。</p>
+        </div>
+        <div>
+          <h4>Layout</h4>
+          <p class="sm">每行整体 skewX(-9deg)，内容反向矫正，制造平行四边形的连续带。顶部右侧是总频率读数，随任务数变化。</p>
+        </div>
+        <div>
+          <h4>Effort</h4>
+          <div class="effort"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          <p class="tnote" style="margin-top:6px">斜切与跑马灯在 tk 里很痛，建议迁到 CustomTkinter 或 Canvas 自绘。</p>
+        </div>
+      </aside>
+      <div class="dstage">
+        <div class="stage s-kin">
+          <div class="kin">
+            <div class="kin-lines"></div>
+            <div class="kin-in">
+              <div class="kin-head">
+                <div>
+                  <div class="kin-title">SOLO<span>CLICK</span></div>
+                  <div class="kin-sub">KEYBOARD AUTOCLICKER / UNIT 01</div>
+                </div>
+                <div class="kin-speed"><b>94</b><em>CPS</em></div>
+              </div>
+
+              <div class="krows">
+                <div class="krow hot">
+                  <div class="kk">A</div>
+                  <div class="kinfo"><b>50</b>MS · TOGGLE</div>
+                  <div class="kbar"><i style="width:82%"></i></div>
+                  <div class="kst on">RUN</div>
+                </div>
+                <div class="krow">
+                  <div class="kk sm">L-CLICK</div>
+                  <div class="kinfo"><b>120</b>MS · HOLD</div>
+                  <div class="kbar dim"><i style="width:34%"></i></div>
+                  <div class="kst">IDLE</div>
+                </div>
+                <div class="krow hot">
+                  <div class="kk sm">SPACE</div>
+                  <div class="kinfo"><b>15</b>MS · TOGGLE</div>
+                  <div class="kbar"><i style="width:100%;animation-delay:.4s"></i></div>
+                  <div class="kst on">RUN</div>
+                </div>
+              </div>
+
+              <div class="kin-foot">
+                <span class="kin-pill">MUTEX ON</span>
+                <span>HOOK LISTENING</span>
+                <span>CPU 0.8 / MEM 32.4M</span>
+              </div>
+            </div>
+            <div class="kin-marq">
+              <div class="mrun">
+                <span>CLICK · CLICK · CLICK · CLICK · CLICK · CLICK · CLICK · CLICK ·&nbsp;</span>
+                <span>CLICK · CLICK · CLICK · CLICK · CLICK · CLICK · CLICK · CLICK ·&nbsp;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="dcap">条形长度映射频率，运行中的条会持续脉动。跑马灯只在有任务运行时滚动——动效本身成为状态反馈。</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- ================= 05 AMBER ================= -->
+  <article class="dir" id="amber">
+    <div class="dhead">
+      <div class="dnum">05</div>
+      <div>
+        <h2>AMBER <span class="dzh">3270 琥珀终端</span></h2>
+        <p class="dlede">深棕黑底、单色琥珀、单线框、反显选中行。这一版把界面彻底还原成一台老式终端——没有图标，没有按钮，只有字符与光标。对极客用户来说这是身份认同，对实现者来说这是最便宜的高级感：全是颜色和字体，没有一张图。</p>
+      </div>
+      <div class="dtags"><span>暗色 · 复古</span><span>纯文本 UI</span><span>零图形资源</span></div>
+    </div>
+    <div class="dbody">
+      <aside class="spec">
+        <div>
+          <h4>Palette</h4>
+          <ul class="sw">
+            <li><i style="background:#17120c"></i><b>#17120C</b><span>底</span></li>
+            <li><i style="background:#ffab2e"></i><b>#FFAB2E</b><span>主琥珀</span></li>
+            <li><i style="background:#c98d33"></i><b>#C98D33</b><span>次琥珀</span></li>
+            <li><i style="background:#6b4a1c"></i><b>#6B4A1C</b><span>框线</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Type</h4>
+          <p class="tpair" style="font-family:'IBM Plex Mono';font-size:15px;font-weight:500">IBM Plex Mono</p>
+          <p class="tnote" style="margin-top:6px">全界面一个字号体系：9 / 10.5 / 12 / 21。层级靠稀疏与浓淡，不靠粗细。</p>
+        </div>
+        <div>
+          <h4>Layout</h4>
+          <p class="sm">双栏分屏：左任务表（四列定宽），右 SYSTEM 状态键值表。所有框线 1px，标题嵌在框线上打断它。</p>
+        </div>
+        <div>
+          <h4>Effort</h4>
+          <div class="effort"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          <p class="tnote" style="margin-top:6px">ttkbootstrap 换色 + 等宽字体即可，半小时能出原型。</p>
+        </div>
+      </aside>
+      <div class="dstage">
+        <div class="stage s-amb">
+          <div class="amb">
+            <div class="amb-top">
+              <span>SOLOKEYCLICKER 0.2.0</span>
+              <span>SESSION 0042 · 20:50:12</span>
+            </div>
+
+            <div class="amb-panes">
+              <div class="amb-pane">
+                <span class="amb-ttl">TASKS</span>
+                <div class="arow h"><span>KEY</span><span>RATE</span><span>MODE</span><span>STATE</span></div>
+                <div class="arow sel"><span>A</span><span>50ms</span><span>TOGGLE</span><span>RUNNING</span></div>
+                <div class="arow"><span>L-CLICK</span><span>120ms</span><span>HOLD</span><span>idle</span></div>
+                <div class="arow"><span>SPACE</span><span>15ms</span><span>TOGGLE</span><span>RUNNING</span></div>
+                <div class="arow"><span>R-BTN</span><span>80ms</span><span>HOLD</span><span>idle</span></div>
+                <div class="arow" style="margin-top:10px;color:#9a6c2a"><span>[A]DD</span><span>[E]DIT</span><span>[D]EL</span><span>[I]MPORT</span></div>
+              </div>
+
+              <div class="amb-pane">
+                <span class="amb-ttl">SYSTEM</span>
+                <div class="asys">
+                  <div><span>HOOK</span><b>LISTENING</b></div>
+                  <div><span>MUTEX</span><b>OFF</b></div>
+                  <div><span>ACTIVE</span><b>2 / 4</b></div>
+                  <div><span>CPU</span><b>0.8 %</b></div>
+                  <div><span>MEM</span><b>32.4 MB</b></div>
+                  <div><span>CONFIG</span><b>untitled</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="amb-cmd">&gt; <span class="cur"></span></div>
+            <div class="amb-note">F1 HELP · ESC STOP ALL</div>
+          </div>
+        </div>
+        <p class="dcap">选中行反显，未运行的任务状态用小写区分层级。底部命令条可接受快捷键指令，键盘用户不需要摸鼠标。</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- ================= 取舍 ================= -->
+  <section class="tail" id="tail">
+    <div>
+      <h3>如果只选一个</h3>
+      <div class="pick">
+        <p><strong>主推 RACK。</strong>它把「连点器是一台机器」这件事说清楚了，而且是唯一一个让用户在不用读字的情况下就能判断状态的方案——LED 亮不亮，比「运行中」三个字快得多。代价是要自绘面板纹理。</p>
+        <p><strong>想低成本换气质，选 AMBER。</strong>改几个颜色加一个等宽字体，一个下午就能上线，效果却比现在的 darkly 主题记忆点强得多。</p>
+        <p><strong>想做品牌，选 PUNCH。</strong>纯黑粗线最容易统一到网站、图标、README 截图里，扩展性最好。</p>
+        <p>PULSE 和 KINETIC 更适合作为「第二形态」：前者做浅色主题，后者做成每次启动的启动动画或官网顶部动效。</p>
+      </div>
+    </div>
+    <div>
+      <h3>落地成本对照</h3>
+      <table>
+        <thead><tr><th>方向</th><th>实现路径</th><th>工作量</th><th>记忆点</th></tr></thead>
+        <tbody>
+          <tr><td>RACK</td><td>Canvas 自绘 + PIL 贴图</td><td>高</td><td>极强</td></tr>
+          <tr><td>PULSE</td><td>纯 tk + 等宽字体</td><td>中</td><td>强</td></tr>
+          <tr><td>PUNCH</td><td>纯 tk + 字体排版</td><td>低</td><td>强</td></tr>
+          <tr><td>KINETIC</td><td>CustomTkinter / webview</td><td>很高</td><td>极强</td></tr>
+          <tr><td>AMBER</td><td>ttkbootstrap 换色</td><td>低</td><td>中强</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:18px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#7c7b6f;line-height:1.9">
+        共同前提：Tkinter 的 ttk 控件很难做到无边框、自定义圆角与纹理。RACK / KINETIC 若坚持留在 tk，
+        核心面板必须换成 Canvas 自绘，或者直接把界面迁到 pywebview（HTML 写 UI，Python 保留 Hook 内核）——后者的自由度就是你现在看到的这个页面。
+      </p>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

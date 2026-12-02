@@ -18,6 +18,10 @@ except Exception:
 
 # --- Windows API Constants & Structures ---
 
+# 全局快捷键：F8 切换监听（暂停时也要能用，否则无法恢复）
+HOTKEY_VK = 0x77
+HOTKEY_DEBOUNCE = 0.35
+
 WH_KEYBOARD_LL = 13
 WM_KEYDOWN = 0x0100
 WM_KEYUP = 0x0101
@@ -153,6 +157,8 @@ VK_MAP = {
     'backspace': 0x08, 'tab': 0x09, 'enter': 0x0D, 'shift': 0x10, 'ctrl': 0x11, 'alt': 0x12,
     'caps_lock': 0x14, 'esc': 0x1B, 'space': 0x20, 'page_up': 0x21, 'page_down': 0x22,
     'end': 0x23, 'home': 0x24, 'left': 0x25, 'up': 0x26, 'right': 0x27, 'down': 0x28,
+    # 方向键的独立名：'left'/'right' 同时也是鼠标键的旧名称，会撞车
+    'arrow_left': 0x25, 'arrow_up': 0x26, 'arrow_right': 0x27, 'arrow_down': 0x28,
     'insert': 0x2D, 'delete': 0x2E,
     '0': 0x30, '1': 0x31, '2': 0x32, '3': 0x33, '4': 0x34, 
     '5': 0x35, '6': 0x36, '7': 0x37, '8': 0x38, '9': 0x39,
@@ -173,6 +179,18 @@ def get_vk_from_name(name):
         if ret != -1:
             return ret & 0xFF
     return 0
+
+# --- Mouse Targets ---
+# 'left' / 'right' / 'middle' 是历史名称（与方向键 'left' 撞车），
+# 新界面统一用 mouse_left / mouse_right / mouse_middle。
+MOUSE_TARGETS = {
+    'left': 'left', 'right': 'right', 'middle': 'middle',
+    'mouse_left': 'left', 'mouse_right': 'right', 'mouse_middle': 'middle',
+}
+
+def normalize_mouse(name):
+    """返回鼠标按键名（left/right/middle），不是鼠标键则返回 None。"""
+    return MOUSE_TARGETS.get(str(name).lower())
 
 EXTENDED_KEY_NAMES = {
     "right", "down", "up", "left", "insert", "delete", "home", "end", "page_up", "page_down"
@@ -392,13 +410,17 @@ class HardwareInjector:
 # --- Core Classes ---
 
 class ClickTask:
-    def __init__(self, task_id, target_name, interval_ms, mode, parent_engine):
+    def __init__(self, task_id, target_name, interval_ms, mode, parent_engine, enabled=True):
         self.task_id = task_id
         self.target_name = target_name
-        self.vk_code = get_vk_from_name(target_name)
+        self.mouse_target = normalize_mouse(target_name)
+        # 鼠标键没有 VK 码：否则 'left' 会同时被左方向键触发
+        self.vk_code = 0 if self.mouse_target else get_vk_from_name(target_name)
         self.interval = max(0.001, interval_ms / 1000.0)
         self.mode = mode
         self.engine = parent_engine
+        # 单任务开关：全局监听开着，也可以单独掐掉某一项
+        self.enabled = bool(enabled)
         self.key_hold_seconds = max(0.003, min(0.03, self.interval * 0.45))
         self.mouse_hold_seconds = max(0.002, min(0.012, self.interval * 0.3))
         
@@ -412,6 +434,8 @@ class ClickTask:
         self._state_lock = threading.Lock()
 
     def start(self):
+        if not self.enabled:
+            return
         with self._state_lock:
             if self.thread and self.thread.is_alive():
                 return
@@ -475,6 +499,14 @@ class HookThread(threading.Thread):
         self.loop_running = False
         self.active = False # Manual start/stop flag
         self._hook_proc_ref = None # Keep reference to prevent GC
+        # 全局热键（F8）：暂停期间也必须响应，否则无法恢复监听
+        self.hotkey_vk = HOTKEY_VK
+        self.hotkey_callback = None
+        self._hotkey_down = False
+
+    def set_hotkey(self, vk_code, callback):
+        self.hotkey_vk = vk_code
+        self.hotkey_callback = callback
 
     def set_active(self, active: bool):
         self.active = active
@@ -489,18 +521,32 @@ class HookThread(threading.Thread):
     def run(self):
         # This thread runs the message loop for the hook
         def hook_proc(nCode, wParam, lParam):
-            if self.active and nCode >= 0:
+            if nCode >= 0:
                 kb_struct = ctypes.cast(lParam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
                 is_down = (wParam == WM_KEYDOWN or wParam == WM_SYSKEYDOWN)
-                self.callback(
-                    kb_struct.vkCode,
-                    is_down,
-                    source_hook=True,
-                    hook_injected=bool(kb_struct.flags & LLKHF_INJECTED),
-                    hook_lower_il=bool(kb_struct.flags & LLKHF_LOWER_IL_INJECTED),
-                    hook_scan_code=int(kb_struct.scanCode),
-                    hook_flags=int(kb_struct.flags),
-                )
+                # 热键独立于 active：暂停后仍要能把监听打开
+                if kb_struct.vkCode == self.hotkey_vk and not (kb_struct.flags & LLKHF_INJECTED):
+                    if is_down:
+                        if not self._hotkey_down:
+                            self._hotkey_down = True
+                            cb = self.hotkey_callback
+                            if cb:
+                                # 钩子回调必须在 ~300ms 内返回，否则会被系统摘钩
+                                threading.Thread(target=cb, daemon=True).start()
+                    else:
+                        self._hotkey_down = False
+                    # 吞掉热键，避免同时触发游戏/软件里的同名绑定
+                    return 1
+                if self.active:
+                    self.callback(
+                        kb_struct.vkCode,
+                        is_down,
+                        source_hook=True,
+                        hook_injected=bool(kb_struct.flags & LLKHF_INJECTED),
+                        hook_lower_il=bool(kb_struct.flags & LLKHF_LOWER_IL_INJECTED),
+                        hook_scan_code=int(kb_struct.scanCode),
+                        hook_flags=int(kb_struct.flags),
+                    )
 
             return user32.CallNextHookEx(self.hook_id, nCode, wParam, lParam)
 
@@ -637,6 +683,9 @@ class EngineController:
         if self.driver_trigger_thread:
             self.driver_trigger_thread.set_active(active)
 
+    def set_hotkey(self, vk_code, callback):
+        self.hook_thread.set_hotkey(vk_code, callback)
+
     def is_hook_active(self):
         return self.hook_thread.active
 
@@ -718,9 +767,10 @@ class EngineController:
 
     def perform_click(self, target_name, vk_code, mouse_hold_seconds, key_hold_seconds, task_mode):
         injection_mode = self.get_injection_mode()
-        is_mouse = target_name in ['left', 'right', 'middle']
+        is_mouse = normalize_mouse(target_name) is not None
+        mouse_name = normalize_mouse(target_name) or target_name
         if injection_mode in {"auto", "hardware"}:
-            hw_ok = self._hardware.send_mouse_click(target_name, mouse_hold_seconds) if is_mouse else self._hardware.send_keyboard_click(target_name, key_hold_seconds)
+            hw_ok = self._hardware.send_mouse_click(mouse_name, mouse_hold_seconds) if is_mouse else self._hardware.send_keyboard_click(target_name, key_hold_seconds)
             if hw_ok:
                 if not is_mouse:
                     self._driver_seen_inject_ts = time.perf_counter()
@@ -731,7 +781,7 @@ class EngineController:
                 self._set_injection_state(f"硬件失败: {self._hardware.last_error}")
                 return
         if is_mouse:
-            ok = send_mouse_click(target_name, mouse_hold_seconds)
+            ok = send_mouse_click(mouse_name, mouse_hold_seconds)
         elif vk_code != 0:
             ok = send_keyboard_click(vk_code, target_name, key_hold_seconds)
         else:
@@ -742,12 +792,31 @@ class EngineController:
             fallback_msg = self._hardware.last_error if injection_mode in {"auto", "hardware"} else "无可用注入路径"
             self._set_injection_state(f"发送失败: {fallback_msg}")
 
-    def add_task(self, task_id, target_name, interval_ms, mode):
+    def add_task(self, task_id, target_name, interval_ms, mode, enabled=True):
         with self._tasks_lock:
             old_task = self.tasks.get(task_id)
             if old_task:
                 old_task.stop()
-            self.tasks[task_id] = ClickTask(task_id, target_name, interval_ms, mode, self)
+            self.tasks[task_id] = ClickTask(task_id, target_name, interval_ms, mode, self, enabled)
+
+    def set_task_enabled(self, task_id, enabled):
+        """单任务开关：关掉时立刻停止它，之后即使全局监听开着也不会被触发。"""
+        with self._tasks_lock:
+            task = self.tasks.get(task_id)
+        if not task:
+            return False
+        task.enabled = bool(enabled)
+        if not task.enabled:
+            task.stop()
+        return True
+
+    def set_all_enabled(self, enabled):
+        with self._tasks_lock:
+            task_list = list(self.tasks.values())
+        for task in task_list:
+            task.enabled = bool(enabled)
+            if not task.enabled:
+                task.stop()
 
     def remove_task(self, task_id):
         with self._tasks_lock:
@@ -817,7 +886,7 @@ class EngineController:
             self._set_debug_state(f"触发忽略: 抑制窗口 vk={vk_code}")
             return
         with self._tasks_lock:
-            relevant_tasks = [t for t in self.tasks.values() if t.vk_code == vk_code]
+            relevant_tasks = [t for t in self.tasks.values() if t.vk_code == vk_code and t.enabled]
         if source_driver and not is_down:
             self._bump_driver_release_total()
         if not relevant_tasks:
@@ -909,7 +978,7 @@ class EngineController:
                 self._poll_stop_event.wait(0.01)
                 continue
             with self._tasks_lock:
-                vk_codes = {task.vk_code for task in self.tasks.values() if task.vk_code}
+                vk_codes = {task.vk_code for task in self.tasks.values() if task.vk_code and task.enabled}
             stale_keys = [vk for vk in self._key_state_cache if vk not in vk_codes]
             for vk in stale_keys:
                 self._key_state_cache.pop(vk, None)
