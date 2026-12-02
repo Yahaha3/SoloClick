@@ -104,7 +104,7 @@ Filename: "{tmp}\drv\install-interception.exe"; Parameters: "/install"; \
     StatusMsg: "正在安装 Interception 驱动……"; \
     Flags: runhidden waituntilterminated; Check: ShouldInstallDriver
 Filename: "{app}\{#AppExe}"; Description: "立即运行 {#AppName}"; \
-    Flags: nowait postinstall skipifsilent
+    Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [Code]
 const
