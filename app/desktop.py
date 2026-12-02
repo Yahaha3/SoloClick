@@ -48,7 +48,10 @@ DEFAULT_SIZE = (1120, 780)
 _WINDOW = None
 
 # ---------- 无边框窗口的自定义缩放 ----------
-_user32 = ctypes.windll.user32
+# 注意：core.py 会给 ctypes.windll.user32.GetCursorPos 设 argtypes（用它自己的 POINT），
+# 而 windll.user32 是全进程共享的单例。这里单独开一个 WinDLL 实例，避免两边的
+# 结构体类型互相顶掉 —— 否则 _resize_loop 会抛 ArgumentError，拖拽缩放直接失效。
+_user32 = ctypes.WinDLL("user32", use_last_error=True)
 VK_LBUTTON = 0x01
 SWP_NOZORDER = 0x0004
 SWP_NOACTIVATE = 0x0010
