@@ -54,3 +54,6 @@ __pycache__/
 .workbuddy/
 _shots/
 _icopreview/
+
+# 安装包构建产物（由 installer/build.py 从 dist 与 vendor 生成）
+/installer/payload/

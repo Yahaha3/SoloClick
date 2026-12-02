@@ -15,6 +15,27 @@
 - **配置**：自动保存到本地，支持 JSON 导入 / 导出。
 - **三种注入方式**：底部 `注入` 分段切换 **自动 / 系统 / 硬件**。自动 = 硬件可用就走硬件，否则系统模拟；系统 = 强制 SendInput；硬件 = 强制 Interception 驱动。左侧小方块亮橙表示驱动就绪，空心表示没装驱动或包里没带库。
 
+## 安装（推荐）
+
+发布物是 `dist/点了么-1.0.0-安装程序.exe`，双击即可，全程向导式：
+
+1. **欢迎页** —— 品牌封面，点下一步。
+2. **安装前检查** —— 安装程序自动核对并展示：系统版本（需 Windows 10/11 64 位）、管理员权限、磁盘空间、是否需要联网，以及 **Interception 驱动是否已安装**。少了驱动可以在这里勾选「一并安装」，装完会提示重启。
+3. **附加任务** —— 桌面快捷方式（默认不勾）、让程序始终以管理员身份运行（默认不勾，目标游戏需要管理员权限时勾上）。
+4. **完成** —— 可选立即启动；装了驱动的话完成页会直接给出「重启电脑」的选项。
+
+安装到 `C://Program Files\点了么`，开始菜单建 `点了么 / 使用说明 / 卸载` 三项，卸载走系统「应用」列表，驱动不会被自动卸载（可能还有别的程序在用），需要时用 `install-interception.exe /uninstall` 手动移除。
+
+自己出安装包：
+
+```bash
+python -m PyInstaller DianLeMe.spec --noconfirm --clean   # 先出主程序
+python installer/build.py                                 # 再出安装包
+python installer/build.py --preview                       # 免提权预览版，只用于界面验收
+```
+
+需要 Inno Setup 6（`winget install JRSoftware.InnoSetup --source winget`）。`installer/build.py` 会自动把 `dist/点了么.exe`、`installer/使用说明.md` 以及 `vendor/Interception.zip` 里的驱动文件铺进 `installer/payload/`，这些产物不进仓库。
+
 ## 运行与打包
 
 ```bash
@@ -52,11 +73,15 @@ app/assets/dianleme.ico  应用图标
 app/tools/fetch_fonts.py 文案改动后重新子集化字体，否则新字会回退系统字体
 app/tools/make_icon.py   图标生成器
 DianLeMe.spec            PyInstaller 打包配置
+installer/setup.iss      Inno Setup 安装脚本（中文向导 + 前置检查）
+installer/build.py       一键出安装包
+installer/tools/         安装包视觉资源生成
+vendor/Interception.zip  Interception 驱动原包（用于打包内置）
 ```
 
 ## 配置位置
 
-- `%APPDATA%\DianLeMe\last.json` —— 任务列表与单项启停状态（version 3）
+- `%APPDATA%\DianLeMe\last.json` —— 任务列表、单项启停与注入模式（version 4）
 - `%APPDATA%\DianLeMe\window.json` —— 窗口矩形与最大化标记
 
 旧版 `%APPDATA%\SoloClick` 会在首次启动时自动迁移到新目录。
